@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Developer Quote API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #f6f2e8;
+      --bg-2: #e9f3f5;
+      --card: #ffffff;
+      --text: #172026;
+      --accent: #0f766e;
+      --accent-2: #ef4444;
+      --muted: #5c6870;
+      --shadow: rgba(16, 24, 40, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 15%, #ffd89e 0%, transparent 30%),
+        radial-gradient(circle at 85% 80%, #b4e5e1 0%, transparent 35%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      display: grid;
+      place-items: center;
+      padding: 28px;
+    }
+
+    .container {
+      width: min(900px, 100%);
+      background: color-mix(in srgb, var(--card) 88%, #ffffff 12%);
+      border: 1px solid #d7dee2;
+      border-radius: 24px;
+      box-shadow: 0 18px 40px -22px var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 26px 24px 18px;
+      background: linear-gradient(120deg, #ffedd5, #ecfeff);
+      border-bottom: 1px solid #e3e8eb;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(1.4rem, 2.7vw, 2.2rem);
+      letter-spacing: 0.3px;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .body {
+      padding: 24px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .quote-box {
+      border: 1px solid #dde4e8;
+      border-radius: 16px;
+      background: #fff;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      animation: rise 0.5s ease;
+    }
+
+    .quote-box::before {
+      content: "";
+      position: absolute;
+      inset: auto -60px -60px auto;
+      width: 160px;
+      height: 160px;
+      border-radius: 999px;
+      background: radial-gradient(circle, #99f6e4 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .quote {
+      margin: 0;
+      font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+      line-height: 1.5;
+      max-width: 70ch;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-family: "Fira Code", monospace;
+      font-size: 0.9rem;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .secondary {
+      background: #111827;
+      color: #fff;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .list {
+      display: none;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .list.show {
+      display: grid;
+      animation: fade 0.25s ease;
+    }
+
+    .item {
+      border: 1px solid #e2e8ec;
+      border-radius: 10px;
+      background: #fbfdff;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .api-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: "Fira Code", monospace;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .api-links a {
+      color: var(--accent-2);
+      text-decoration: none;
+    }
+
+    .api-links a:hover {
+      text-decoration: underline;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <h1 class="title">Developer Quote API</h1>
+      <p class="subtitle">Get inspired with random programming quotes and browse the full collection.</p>
+    </header>
+
+    <section class="body">
+      <article class="quote-box">
+        <p id="quote" class="quote">Loading quote...</p>
+      </article>
+
+      <div class="controls">
+        <button id="newQuoteBtn" class="primary">Get New Quote</button>
+        <button id="toggleListBtn" class="secondary">Show All Quotes</button>
+      </div>
+
+      <p id="status" class="meta">Ready</p>
+
+      <div id="quoteList" class="list"></div>
+
+      <div class="api-links">
+        <span>API:</span>
+        <a href="/api" target="_blank" rel="noreferrer">/api</a>
+        <a href="/quote" target="_blank" rel="noreferrer">/quote</a>
+        <a href="/quotes" target="_blank" rel="noreferrer">/quotes</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const quoteText = document.getElementById("quote");
+    const statusText = document.getElementById("status");
+    const quoteList = document.getElementById("quoteList");
+    const newQuoteBtn = document.getElementById("newQuoteBtn");
+    const toggleListBtn = document.getElementById("toggleListBtn");
+
+    async function loadRandomQuote() {
+      statusText.textContent = "Fetching random quote...";
+      try {
+        const response = await fetch("/quote");
+        const data = await response.json();
+        quoteText.textContent = data.quote;
+        statusText.textContent = "Random quote loaded.";
+      } catch (error) {
+        statusText.textContent = "Could not load random quote.";
+      }
+    }
+
+    async function toggleQuotes() {
+      const isVisible = quoteList.classList.contains("show");
+
+      if (isVisible) {
+        quoteList.classList.remove("show");
+        toggleListBtn.textContent = "Show All Quotes";
+        statusText.textContent = "Quote list hidden.";
+        return;
+      }
+
+      statusText.textContent = "Loading all quotes...";
+
+      try {
+        const response = await fetch("/quotes");
+        const data = await response.json();
+
+        quoteList.innerHTML = "";
+        data.quotes.forEach((quote, index) => {
+          const item = document.createElement("div");
+          item.className = "item";
+          item.textContent = `${index + 1}. ${quote}`;
+          quoteList.appendChild(item);
+        });
+
+        quoteList.classList.add("show");
+        toggleListBtn.textContent = "Hide All Quotes";
+        statusText.textContent = `Loaded ${data.quotes.length} quotes.`;
+      } catch (error) {
+        statusText.textContent = "Could not load quote list.";
+      }
+    }
+
+    newQuoteBtn.addEventListener("click", loadRandomQuote);
+    toggleListBtn.addEventListener("click", toggleQuotes);
+
+    loadRandomQuote();
+  </script>
+</body>
+</html>
